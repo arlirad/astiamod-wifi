@@ -1,5 +1,5 @@
 #!/bin/sh
-# Host-side unit tests for the Wi-Fi control plane and RTL8188CU driver.
+# Host-side unit tests for the Wi-Fi control plane.
 set -eu
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
@@ -31,13 +31,6 @@ cmake --build "$build" --parallel \
     "${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 1)}" \
     --target \
     wifi_unit_target \
-    wifi_wpa2_unit_target \
-    rtl8188cu_chip_unit_target \
-    rtl8188cu_firmware_unit_target \
-    rtl8188cu_loader_unit_target \
-    rtl8188cu_mac_init_unit_target \
-    rtl8188cu_phy_init_unit_target \
-    rtl8188cu_efuse_unit_target \
-    rtl8188cu_usb_data_unit_target
+    wifi_wpa2_unit_target
 
-ctest --test-dir "$build" --output-on-failure -R '^(wifi_|rtl8188cu_)'
+ctest --test-dir "$build" --output-on-failure -R '^wifi_'

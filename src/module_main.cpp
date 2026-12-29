@@ -4,7 +4,6 @@
 
 #include "hwsim.hpp"
 #include "netlink.hpp"
-#include "rtl8188cu/driver.hpp"
 
 namespace {
     using logs = astia::log::context<"wifi">;
@@ -33,14 +32,6 @@ astia::core::task<void> module_main() {
     }
 
     mark("netlink registered");
-
-    if (!co_await astia::rtl8188cu::init()) {
-        logs::error("rtl8188cu registration failed");
-
-        co_return astia::error_t::eio;
-    }
-
-    mark("rtl8188cu registered");
 
     logs::info("ready devices=%u", static_cast<unsigned>(astia::wifi::device_count()));
 

@@ -5,9 +5,8 @@
 - The simulated radio (`src/hwsim.cpp`) and WPA2-PSK supplicant
   (`src/eapol.cpp`, `src/handshake.cpp`, `src/wpa2.cpp`) are covered by
   host unit tests.
-- The RTL8188CU USB driver performs USB bind, firmware load, MAC/BB/RF
-  bring-up, and EFUSE identity reads; its host tests live in
-  `tests/rtl8188cu/`.
-- Real 802.11 hardware bring-up (Intel 8265) lives in
+- Hardware drivers live in separate modules and depend on `wifi`:
   [astiamod-intel8265](https://github.com/arlirad/astiamod-intel8265) and
-  uses `src/include/wifi.hpp`.
+  [astiamod-rtl8188cu](https://github.com/arlirad/astiamod-rtl8188cu).
+- `wifi` has no hardware match of its own; drivers load it as a dependency
+  and provide the radio through `src/include/wifi.hpp`.
