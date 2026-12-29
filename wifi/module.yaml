@@ -3,9 +3,3 @@ load: wifi.km
 autoload: false
 provides:
   - wifi
-depends:
-  - eth
-  - ip
-  - udp
-  - tcp
-  - usb
