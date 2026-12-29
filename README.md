@@ -33,7 +33,8 @@ Host unit tests:
 
 ## Layout
 
-- `wifi/` - module manifest (`module.yaml`) and kernel CMake integration
+- `module.yaml` - devd module manifest
+- `wifi/` - kernel CMake integration
 - `src/` - control plane, WPA2/EAPOL helpers, hwsim, and `include/wifi.hpp`
 - `tests/` - host unit tests
 
