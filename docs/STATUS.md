@@ -8,5 +8,6 @@
 - Hardware drivers live in separate modules and depend on `wifi`:
   [astiamod-intel8265](https://github.com/arlirad/astiamod-intel8265) and
   [astiamod-rtl8188cu](https://github.com/arlirad/astiamod-rtl8188cu).
-- `wifi` has no hardware match of its own; drivers load it as a dependency
-  and provide the radio through `src/include/wifi.hpp`.
+- `wifi` has no hardware match and no module dependencies of its own;
+  drivers load it as a dependency and provide the radio through
+  `src/include/wifi.hpp`.

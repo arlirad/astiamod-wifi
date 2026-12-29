@@ -11,7 +11,9 @@ Hardware drivers are separate modules that depend on `wifi` and register a
 - [astiamod-rtl8188cu](https://github.com/arlirad/astiamod-rtl8188cu)
 
 The driver-facing API is in `src/include/wifi.hpp`.  Drivers include it
-through `ASTIA_WIFI_INCLUDE_DIR` pointing at `src/include`.
+through `ASTIA_WIFI_INCLUDE_DIR` pointing at `src/include`.  The module has no
+load-time dependencies of its own; each hardware driver declares the network
+stack and bus modules it needs.
 
 ## Building
 
