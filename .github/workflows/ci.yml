@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Check out the kernel headers
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: arlirad/astiakrn
+          path: kernel
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            binutils clang-18 cmake lld-18 llvm-18 ninja-build python3
+
+      - name: Expose the pinned LLVM tools
+        run: echo "/usr/lib/llvm-18/bin" >> "$GITHUB_PATH"
+
+      - name: Run host unit tests
+        env:
+          ASTIA_KERNEL_SOURCE_DIR: ${{ github.workspace }}/kernel
+          CXX: g++
+          WIFI_HOST_BUILD: ${{ github.workspace }}/build-host-gcc
+        run: sh tests/host.sh
+
+      - name: Run host sanitizer tests
+        env:
+          ASTIA_KERNEL_SOURCE_DIR: ${{ github.workspace }}/kernel
+          CXX: clang++
+          CXXFLAGS: -fsanitize=address,undefined -fno-omit-frame-pointer
+          WIFI_HOST_BUILD: ${{ github.workspace }}/build-host-clang
+        run: sh tests/host.sh
+
+  module:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Check out the kernel headers
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: arlirad/astiakrn
+          path: kernel
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            binutils clang-18 cmake lld-18 llvm-18 ninja-build python3
+
+      - name: Expose the pinned LLVM tools
+        run: echo "/usr/lib/llvm-18/bin" >> "$GITHUB_PATH"
+
+      - name: Build wifi.km
+        env:
+          ASTIA_KERNEL_SOURCE_DIR: ${{ github.workspace }}/kernel
+          CXX: clang++
+          LD: ld.lld
+          WIFI_BUILD: ${{ github.workspace }}/build
+        run: sh build.sh
+
+      - name: Validate the module manifest
+        run: |
+          python3 kernel/tools/devd_manifest.py \
+            --modules . \
+            --output build/devd.index
+          cat build/devd.index
